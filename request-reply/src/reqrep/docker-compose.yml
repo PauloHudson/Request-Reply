@@ -1,4 +1,15 @@
 services:
+  broker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:pyzmq
+    volumes:
+      - ./broker.py:/app/main.py
+    ports:
+      - 5555:5555
+      - 5556:5556
+
   servidor:
     build:
       context: .
@@ -6,8 +17,8 @@ services:
     image: cc7261:pyzmq
     volumes:
       - ./servidor.py:/app/main.py
-    ports:
-      - 5555:5555
+    depends_on:
+      - broker
     deploy:
       replicas: 1
 
@@ -18,6 +29,8 @@ services:
     image: cc7261:pyzmq
     volumes:
       - ./cliente.py:/app/main.py
+    stdin_open: true
+    tty: true
     depends_on:
       - servidor
     deploy:
